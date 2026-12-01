@@ -1,15 +1,21 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
-export type FeedbackKind = 'success' | 'error';
+export type FeedbackKind = "success" | "error";
 
+//Feedback section
 interface FeedbackToastProps {
   message: string;
   kind: FeedbackKind;
   onDismiss: () => void;
 }
 
-export function FeedbackToast({ message, kind, onDismiss }: FeedbackToastProps) {
-  const isSuccess = kind === 'success';
+//Export section for the toast section. In other files
+export function FeedbackToast({
+  message,
+  kind,
+  onDismiss,
+}: FeedbackToastProps) {
+  const isSuccess = kind === "success";
 
   return (
     <View pointerEvents="box-none" style={styles.positioner}>
@@ -17,9 +23,18 @@ export function FeedbackToast({ message, kind, onDismiss }: FeedbackToastProps) 
         accessibilityLabel={`${message}. Dismiss notification`}
         accessibilityRole="button"
         onPress={onDismiss}
-        style={[styles.toast, isSuccess ? styles.successToast : styles.errorToast]}>
-        <View style={[styles.icon, isSuccess ? styles.successIcon : styles.errorIcon]}>
-          <Text style={styles.iconText}>{isSuccess ? '✓' : '!'}</Text>
+        style={[
+          styles.toast,
+          isSuccess ? styles.successToast : styles.errorToast,
+        ]}
+      >
+        <View
+          style={[
+            styles.icon,
+            isSuccess ? styles.successIcon : styles.errorIcon,
+          ]}
+        >
+          <Text style={styles.iconText}>{isSuccess ? "✓" : "!"}</Text>
         </View>
         <Text accessibilityLiveRegion="polite" style={styles.message}>
           {message}
@@ -32,64 +47,64 @@ export function FeedbackToast({ message, kind, onDismiss }: FeedbackToastProps) 
 
 const styles = StyleSheet.create({
   positioner: {
-    position: 'absolute',
+    position: "absolute",
     top: 12,
     left: 16,
     right: 16,
     zIndex: 20,
     elevation: 20,
-    alignItems: 'center',
+    alignItems: "center",
   },
   toast: {
-    width: '100%',
+    width: "100%",
     maxWidth: 480,
     minHeight: 56,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 12,
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    shadowColor: '#172033',
+    shadowColor: "#172033",
     shadowOffset: { width: 0, height: 5 },
     shadowOpacity: 0.14,
     shadowRadius: 14,
   },
   successToast: {
-    borderColor: '#C7E9D3',
+    borderColor: "#C7E9D3",
   },
   errorToast: {
-    borderColor: '#F0C8C5',
+    borderColor: "#F0C8C5",
   },
   icon: {
     width: 30,
     height: 30,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     borderRadius: 15,
   },
   successIcon: {
-    backgroundColor: '#E4F5EA',
+    backgroundColor: "#E4F5EA",
   },
   errorIcon: {
-    backgroundColor: '#FCE9E7',
+    backgroundColor: "#FCE9E7",
   },
   iconText: {
-    color: '#27313B',
+    color: "#27313B",
     fontSize: 15,
-    fontWeight: '800',
+    fontWeight: "800",
   },
   message: {
     flex: 1,
-    color: '#27313B',
+    color: "#27313B",
     fontSize: 14,
     lineHeight: 19,
-    fontWeight: '500',
+    fontWeight: "500",
   },
   dismissMark: {
-    color: '#9299A5',
+    color: "#9299A5",
     fontSize: 21,
     lineHeight: 24,
     paddingHorizontal: 3,

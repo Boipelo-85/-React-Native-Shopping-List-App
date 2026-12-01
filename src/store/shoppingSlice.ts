@@ -14,28 +14,32 @@ const shoppingSlice = createSlice({
   name: 'shopping',
   initialState,
   reducers: {
+    hydrateShoppingItems(state, action: PayloadAction<ShoppingItem[]>) {
+      state.items = action.payload;
+    },
     setShoppingItems(state, action: PayloadAction<ShoppingItem[]>) {
       state.items = action.payload;
     },
-    addShoppingItem(state, action: PayloadAction<ShoppingItem>) {
+    addItem(state, action: PayloadAction<ShoppingItem>) {
       state.items.push(action.payload);
     },
-    updateShoppingItem(
+    editItem(
       state,
-      action: PayloadAction<{ id: string; changes: Partial<Omit<ShoppingItem, 'id'>> }>,
+      action: PayloadAction<{ id: string; name: string; quantity: number }>,
     ) {
       const item = state.items.find(({ id }) => id === action.payload.id);
       if (item) {
-        Object.assign(item, action.payload.changes);
+        item.name = action.payload.name;
+        item.quantity = action.payload.quantity;
       }
     },
-    toggleShoppingItem(state, action: PayloadAction<string>) {
+    toggleItem(state, action: PayloadAction<string>) {
       const item = state.items.find(({ id }) => id === action.payload);
       if (item) {
-        item.isCompleted = !item.isCompleted;
+        item.purchased = !item.purchased;
       }
     },
-    removeShoppingItem(state, action: PayloadAction<string>) {
+    removeItem(state, action: PayloadAction<string>) {
       state.items = state.items.filter(({ id }) => id !== action.payload);
     },
     clearShoppingItems(state) {
@@ -45,11 +49,12 @@ const shoppingSlice = createSlice({
 });
 
 export const {
+  hydrateShoppingItems,
   setShoppingItems,
-  addShoppingItem,
-  updateShoppingItem,
-  toggleShoppingItem,
-  removeShoppingItem,
+  addItem,
+  editItem,
+  toggleItem,
+  removeItem,
   clearShoppingItems,
 } = shoppingSlice.actions;
 

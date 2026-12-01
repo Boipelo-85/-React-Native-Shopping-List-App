@@ -1,34 +1,38 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { SymbolView } from "expo-symbols";
+import { StyleSheet, Text, View } from "react-native";
 
+//Empty state section
 export function EmptyState() {
   return (
     <View style={styles.container}>
-      <Text style={styles.icon}>🛒</Text>
+      <SymbolView
+        name={{ ios: "cart", android: "shopping_cart", web: "shopping_cart" }}
+        size={36}
+        tintColor="#2667E8"
+      />
       <Text style={styles.title}>Your list is empty</Text>
-      <Text style={styles.message}>Add an item above to start your shopping list.</Text>
+      <Text style={styles.message}>
+        Add an item above to start your shopping list.
+      </Text>
     </View>
   );
 }
-
+//Styling section
 const styles = StyleSheet.create({
   container: {
-    alignItems: 'center',
+    alignItems: "center",
     paddingHorizontal: 24,
     paddingVertical: 48,
     gap: 8,
   },
-  icon: {
-    fontSize: 36,
-    marginBottom: 4,
-  },
   title: {
-    color: '#20242B',
+    color: "#20242B",
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   message: {
-    color: '#6B7280',
+    color: "#6B7280",
     fontSize: 14,
-    textAlign: 'center',
+    textAlign: "center",
   },
 });

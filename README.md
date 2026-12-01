@@ -16,6 +16,17 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
    npx expo start
    ```
 
+## Shopping list
+
+Shopping items are stored in the Redux `shopping` slice and persisted locally with AsyncStorage. The app hydrates saved items on launch; older saved entries using `isCompleted` are migrated to `purchased`.
+
+- Add items with a name and quantity using the form on Home. Blank names are rejected; quantity starts at 1.
+- Check an item to mark it purchased. Purchased items are dimmed and struck through, and their three-dot menu offers Edit and Remove.
+- Edit opens a prefilled form. Remove asks for confirmation. Successful changes show a toast.
+- The Chores card on Home is currently a visual preview matching the reference screenshot; shopping list CRUD and persistence apply to Groceries.
+
+Manual check: add a named item and confirm the form clears; try adding an empty name; check an item and confirm the ellipsis appears; uncheck it and confirm the ellipsis disappears; edit its name/quantity; remove it and cancel once, then confirm removal; restart the app and confirm remaining items are restored.
+
 In the output, you'll find options to open the app in a
 
 - [development build](https://docs.expo.dev/develop/development-builds/introduction/)

@@ -79,7 +79,7 @@ export default function RegisterScreen() {
         email: normalizedEmail,
       }),
     );
-    router.replace("/(tabs)/index");
+    router.replace("/(tabs)");
   };
 
   return (

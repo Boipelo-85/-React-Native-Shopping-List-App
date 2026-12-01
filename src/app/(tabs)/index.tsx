@@ -1,1 +1,1 @@
-export { default } from '@/screens/ShoppingListScreen';
+export { default } from '@/screens/HomeScreen';
