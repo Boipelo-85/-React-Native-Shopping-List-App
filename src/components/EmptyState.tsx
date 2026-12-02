@@ -10,9 +10,9 @@ export function EmptyState() {
         size={36}
         tintColor="#2667E8"
       />
-      <Text style={styles.title}>Your list is empty</Text>
+      <Text style={styles.title}>No lists yet</Text>
       <Text style={styles.message}>
-        Add an item above to start your shopping list.
+        Create a list such as Groceries, then add items to it.
       </Text>
     </View>
   );

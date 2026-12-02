@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/reduxHooks';
+import { saveCurrentUser } from '@/services/storageService';
 import { clearCurrentUser } from '@/store/userSlice';
 
 export default function ProfileScreen() {
@@ -12,7 +13,8 @@ export default function ProfileScreen() {
 
   const signOut = () => {
     dispatch(clearCurrentUser());
-    router.replace('/login');
+    void saveCurrentUser(null);
+    router.replace('/register');
   };
 
   return (

@@ -1,0 +1,69 @@
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { SymbolView } from 'expo-symbols';
+
+import { ShoppingItemRow } from '@/components/ShoppingItemRow';
+import type { ShoppingItem } from '@/types/shoppingItem';
+import type { ShoppingList } from '@/types/shoppingList';
+
+interface ShoppingListCardProps {
+  list: ShoppingList;
+  items: ShoppingItem[];
+  onToggle: (id: string) => void;
+  onOpenMenu: (item: ShoppingItem) => void;
+  onAddItem: (listId: string) => void;
+}
+
+export function ShoppingListCard({ list, items, onToggle, onOpenMenu, onAddItem }: ShoppingListCardProps) {
+  const [expanded, setExpanded] = useState(true);
+
+  return (
+    <View style={styles.card}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${expanded ? 'Collapse' : 'Expand'} ${list.name} list`}
+        accessibilityState={{ expanded }}
+        onPress={() => setExpanded((value) => !value)}
+        style={styles.header}
+      >
+        <SymbolView
+          name={{ ios: 'basket', android: 'shopping_basket', web: 'shopping_basket' }}
+          size={17}
+          tintColor="#777F85"
+        />
+        <Text numberOfLines={1} style={styles.title}>{list.name}</Text>
+        <Text style={styles.count}>{items.length}</Text>
+        <View style={styles.spacer} />
+        <SymbolView
+          name={{
+            ios: expanded ? 'chevron.down' : 'chevron.right',
+            android: expanded ? 'keyboard_arrow_down' : 'chevron_right',
+            web: expanded ? 'keyboard_arrow_down' : 'chevron_right',
+          }}
+          size={18}
+          tintColor="#333940"
+        />
+      </Pressable>
+      {expanded ? (
+        <>
+          {items.map((item) => (
+            <ShoppingItemRow key={item.id} item={item} onToggle={onToggle} onOpenMenu={onOpenMenu} />
+          ))}
+          <Pressable accessibilityRole="button" onPress={() => onAddItem(list.id)} style={styles.addItem}>
+            <Text style={styles.addItemText}>+ Add item</Text>
+          </Pressable>
+        </>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { paddingHorizontal: 14, paddingTop: 6, paddingBottom: 4, borderRadius: 22, backgroundColor: '#FFFFFF' },
+  header: { minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  title: { maxWidth: '75%', color: '#353A40', fontSize: 15, fontWeight: '600' },
+  count: { paddingHorizontal: 5, paddingVertical: 1, borderRadius: 7, backgroundColor: '#F0F1F0', color: '#8B9298', fontSize: 10 },
+  spacer: { flex: 1 },
+  addItem: { minHeight: 40, justifyContent: 'center', alignSelf: 'flex-start', paddingHorizontal: 4 },
+  addItemText: { color: '#8A9098', fontSize: 12 },
+});

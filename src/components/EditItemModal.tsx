@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { QuantityInput } from "@/components/QuantityInput";
 import { ShoppingInput } from "@/components/ShoppingInput";
@@ -9,16 +9,18 @@ import type { ShoppingItem } from "@/types/shoppingItem";
 interface EditItemModalProps {
   item: ShoppingItem | null;
   onCancel: () => void;
-  onSave: (changes: { name: string; quantity: number }) => void;
+  onSave: (changes: { name: string; description: string; quantity: number }) => void;
 }
 //Initializing variables section
 export function EditItemModal({ item, onCancel, onSave }: EditItemModalProps) {
   const [name, setName] = useState(item?.name ?? "");
+  const [description, setDescription] = useState(item?.description ?? "");
   const [quantity, setQuantity] = useState(item?.quantity ?? 1);
   const [validationError, setValidationError] = useState("");
 
   useEffect(() => {
     setName(item?.name ?? "");
+    setDescription(item?.description ?? "");
     setQuantity(item?.quantity ?? 1);
     setValidationError("");
   }, [item]);
@@ -26,16 +28,21 @@ export function EditItemModal({ item, onCancel, onSave }: EditItemModalProps) {
   //Validation section
   const save = () => {
     const trimmedName = name.trim();
+    const trimmedDescription = description.trim();
     if (!item) return;
     if (!trimmedName) {
       setValidationError("Enter an item name before saving.");
+      return;
+    }
+    if (!trimmedDescription) {
+      setValidationError("Enter a description.");
       return;
     }
     if (!Number.isInteger(quantity) || quantity < 1) {
       setValidationError("Quantity must be at least 1.");
       return;
     }
-    onSave({ name: trimmedName, quantity });
+    onSave({ name: trimmedName, description: trimmedDescription, quantity });
   };
 
   return (
@@ -57,6 +64,15 @@ export function EditItemModal({ item, onCancel, onSave }: EditItemModalProps) {
             }}
             placeholder="Item name"
             value={name}
+          />
+          <TextInput
+            accessibilityLabel="Edit item description"
+            multiline
+            onChangeText={setDescription}
+            placeholder="Description or content"
+            placeholderTextColor="#9299A5"
+            style={[styles.input, styles.descriptionInput]}
+            value={description}
           />
           {validationError ? (
             <Text style={styles.errorText}>{validationError}</Text>
@@ -112,6 +128,18 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "700",
   },
+  input: {
+    minHeight: 48,
+    borderWidth: 1,
+    borderColor: "#C9CDD4",
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    color: "#20242B",
+    backgroundColor: "#FFFFFF",
+    fontSize: 16,
+  },
+  descriptionInput: { minHeight: 72, textAlignVertical: "top" },
   quantityRow: {
     flexDirection: "row",
     alignItems: "center",

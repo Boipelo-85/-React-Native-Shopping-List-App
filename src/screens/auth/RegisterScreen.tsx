@@ -13,6 +13,11 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useAppDispatch } from "@/hooks/reduxHooks";
+import {
+  initializeShoppingDataForUser,
+  saveCurrentUser,
+} from "@/services/storageService";
+import { clearShoppingData } from "@/store/shoppingSlice";
 import { setCurrentUser } from "@/store/userSlice";
 
 //Initaliazing field of the user
@@ -49,6 +54,7 @@ export default function RegisterScreen() {
   const [agreedToPrivacy, setAgreedToPrivacy] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [googleMessage, setGoogleMessage] = useState("");
+  const [storageError, setStorageError] = useState("");
 
   const submit = () => {
     const nextErrors: FormErrors = {};
@@ -71,15 +77,20 @@ export default function RegisterScreen() {
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    dispatch(
-      setCurrentUser({
-        id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
-        name: trimmedName,
-        surname: trimmedSurname,
-        email: normalizedEmail,
-      }),
-    );
-    router.replace("/(tabs)");
+    const user = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      name: trimmedName,
+      surname: trimmedSurname,
+      email: normalizedEmail,
+    };
+    void initializeShoppingDataForUser(user.id)
+      .then(() => saveCurrentUser(user))
+      .then(() => {
+        dispatch(clearShoppingData());
+        dispatch(setCurrentUser(user));
+        router.replace("/(tabs)");
+      })
+      .catch(() => setStorageError("Could not save your profile. Please try again."));
   };
 
   return (
@@ -229,6 +240,9 @@ export default function RegisterScreen() {
             </Pressable>
             {errors.privacy ? (
               <Text style={styles.errorText}>{errors.privacy}</Text>
+            ) : null}
+            {storageError ? (
+              <Text style={styles.errorText}>{storageError}</Text>
             ) : null}
 
             <Pressable

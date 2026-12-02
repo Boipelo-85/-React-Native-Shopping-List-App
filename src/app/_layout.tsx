@@ -4,6 +4,7 @@ import { Provider } from 'react-redux';
 import { useColorScheme } from 'react-native';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
+import { RegistrationGate } from '@/components/RegistrationGate';
 import { ShoppingPersistenceGate } from '@/components/ShoppingPersistenceGate';
 import { store } from '@/store';
 
@@ -15,12 +16,14 @@ export default function TabLayout() {
     <Provider store={store}>
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
         <ShoppingPersistenceGate>
-          <AnimatedSplashOverlay />
-          <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="register" options={{ presentation: 'card' }} />
-            <Stack.Screen name="login" options={{ presentation: 'card' }} />
-          </Stack>
+          <RegistrationGate>
+            <AnimatedSplashOverlay />
+            <Stack screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="register" options={{ presentation: 'card' }} />
+              <Stack.Screen name="login" options={{ presentation: 'card' }} />
+            </Stack>
+          </RegistrationGate>
         </ShoppingPersistenceGate>
       </ThemeProvider>
     </Provider>

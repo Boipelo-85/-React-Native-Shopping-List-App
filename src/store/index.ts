@@ -1,12 +1,12 @@
 import { configureStore, createListenerMiddleware, isAnyOf } from '@reduxjs/toolkit';
 
-import { saveShoppingItems } from '@/services/storageService';
+import { saveShoppingData } from '@/services/storageService';
 
 import {
   addItem,
-  clearShoppingItems,
+  addList,
+  clearShoppingData,
   removeItem,
-  setShoppingItems,
   toggleItem,
   editItem,
 } from './shoppingSlice';
@@ -34,16 +34,18 @@ const startAppListening = shoppingPersistenceMiddleware.startListening.withTypes
 
 startAppListening({
   matcher: isAnyOf(
-    setShoppingItems,
+    addList,
     addItem,
     editItem,
     toggleItem,
     removeItem,
-    clearShoppingItems,
+    clearShoppingData,
   ),
   effect: async (_action, listenerApi) => {
+    const userId = listenerApi.getState().user.currentUser?.id;
+    if (!userId) return;
     try {
-      await saveShoppingItems(listenerApi.getState().shopping.items);
+      await saveShoppingData(userId, listenerApi.getState().shopping);
     } catch (error) {
       console.warn('Could not save shopping items locally.', error);
     }

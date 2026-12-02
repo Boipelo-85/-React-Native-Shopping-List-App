@@ -2,8 +2,9 @@ import { useEffect, useState, type PropsWithChildren } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { useAppDispatch } from '@/hooks/reduxHooks';
-import { hydrateShoppingItems } from '@/store/shoppingSlice';
-import { loadShoppingItems } from '@/services/storageService';
+import { loadCurrentUser, loadShoppingData } from '@/services/storageService';
+import { setCurrentUser } from '@/store/userSlice';
+import { hydrateShoppingData } from '@/store/shoppingSlice';
 
 export function ShoppingPersistenceGate({ children }: PropsWithChildren) {
   const dispatch = useAppDispatch();
@@ -12,12 +13,23 @@ export function ShoppingPersistenceGate({ children }: PropsWithChildren) {
   useEffect(() => {
     let isMounted = true;
 
-    loadShoppingItems()
-      .then((items) => {
-        if (isMounted) dispatch(hydrateShoppingItems(items));
+    loadCurrentUser()
+      .then(async (user) => {
+        if (!isMounted) return;
+        dispatch(setCurrentUser(user));
+        if (!user) {
+          dispatch(hydrateShoppingData({ lists: {}, items: {} }));
+          return;
+        }
+        try {
+          dispatch(hydrateShoppingData(await loadShoppingData(user.id)));
+        } catch (error) {
+          console.warn('Could not load saved shopping items.', error);
+        }
       })
       .catch((error: unknown) => {
-        console.warn('Could not load saved shopping items.', error);
+        console.warn('Could not load the saved profile.', error);
+        if (isMounted) dispatch(hydrateShoppingData({ lists: {}, items: {} }));
       })
       .finally(() => {
         if (isMounted) setIsReady(true);

@@ -1,61 +1,67 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 import type { ShoppingItem } from '@/types/shoppingItem';
+import type { ShoppingList } from '@/types/shoppingList';
 
 export interface ShoppingState {
-  items: ShoppingItem[];
+  lists: Record<string, ShoppingList>;
+  items: Record<string, ShoppingItem>;
 }
 
 const initialState: ShoppingState = {
-  items: [],
+  lists: {},
+  items: {},
 };
 
 const shoppingSlice = createSlice({
   name: 'shopping',
   initialState,
   reducers: {
-    hydrateShoppingItems(state, action: PayloadAction<ShoppingItem[]>) {
-      state.items = action.payload;
+    hydrateShoppingData(state, action: PayloadAction<ShoppingState>) {
+      state.lists = action.payload.lists;
+      state.items = action.payload.items;
     },
-    setShoppingItems(state, action: PayloadAction<ShoppingItem[]>) {
-      state.items = action.payload;
+    addList(state, action: PayloadAction<ShoppingList>) {
+      state.lists[action.payload.id] = action.payload;
     },
     addItem(state, action: PayloadAction<ShoppingItem>) {
-      state.items.push(action.payload);
+      state.items[action.payload.id] = action.payload;
     },
     editItem(
       state,
-      action: PayloadAction<{ id: string; name: string; quantity: number }>,
+      action: PayloadAction<{ id: string; name: string; description: string; quantity: number }>,
     ) {
-      const item = state.items.find(({ id }) => id === action.payload.id);
+      const item = state.items[action.payload.id];
       if (item) {
         item.name = action.payload.name;
+        item.description = action.payload.description;
         item.quantity = action.payload.quantity;
       }
     },
     toggleItem(state, action: PayloadAction<string>) {
-      const item = state.items.find(({ id }) => id === action.payload);
+      const item = state.items[action.payload];
       if (item) {
         item.purchased = !item.purchased;
       }
     },
     removeItem(state, action: PayloadAction<string>) {
-      state.items = state.items.filter(({ id }) => id !== action.payload);
+      delete state.items[action.payload];
     },
-    clearShoppingItems(state) {
-      state.items = [];
+    clearShoppingData(state) {
+      state.lists = {};
+      state.items = {};
     },
   },
 });
 
 export const {
-  hydrateShoppingItems,
-  setShoppingItems,
+  hydrateShoppingData,
+  addList,
   addItem,
   editItem,
   toggleItem,
   removeItem,
-  clearShoppingItems,
+  clearShoppingData,
 } = shoppingSlice.actions;
 
 export default shoppingSlice.reducer;
