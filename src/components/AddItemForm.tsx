@@ -1,5 +1,7 @@
+import { AppText as Text } from '@/components/AppText';
+import { AppTextInput as TextInput } from '@/components/AppText';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { QuantityInput } from '@/components/QuantityInput';
 import { ShoppingInput } from '@/components/ShoppingInput';

@@ -1,5 +1,6 @@
+import { AppText as Text } from '@/components/AppText';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ShoppingInput } from '@/components/ShoppingInput';
 

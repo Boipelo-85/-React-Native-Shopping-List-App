@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { AppText as Text } from '@/components/AppText';
+import { Pressable, StyleSheet, View } from "react-native";
 
 export type FeedbackKind = "success" | "error";
 

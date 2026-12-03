@@ -1,20 +1,14 @@
+import { AppText as Text } from '@/components/AppText';
+import { AppTextInput as TextInput } from '@/components/AppText';
 import { SymbolView } from "expo-symbols";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-    FlatList,
-    Modal,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
-} from "react-native";
+import { FlatList, Modal, Pressable, ScrollView, StyleSheet, type TextStyle, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AddItemForm } from "@/components/AddItemForm";
 import { AddListForm } from "@/components/AddListForm";
 import { DeleteConfirmation } from "@/components/DeleteConfirmation";
+import { DeleteListConfirmation } from "@/components/DeleteListConfirmation";
 import { EditItemModal } from "@/components/EditItemModal";
 import { EmptyState } from "@/components/EmptyState";
 import { FeedbackToast, type FeedbackKind } from "@/components/FeedbackToast";
@@ -26,9 +20,11 @@ import {
     addList,
     editItem,
     removeItem,
+    removeList,
     toggleItem,
 } from "@/store/shoppingSlice";
 import type { ShoppingItem } from "@/types/shoppingItem";
+import type { ShoppingList } from "@/types/shoppingList";
 
 interface Toast {
   id: number;
@@ -58,6 +54,7 @@ export default function HomeScreen({
   const [menuItem, setMenuItem] = useState<ShoppingItem | null>(null);
   const [editingItem, setEditingItem] = useState<ShoppingItem | null>(null);
   const [deletingItem, setDeletingItem] = useState<ShoppingItem | null>(null);
+  const [deletingList, setDeletingList] = useState<ShoppingList | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const nextToastId = useRef(0);
 
@@ -165,6 +162,13 @@ export default function HomeScreen({
     showToast("Item removed");
   }, [deletingItem, dispatch, showToast]);
 
+  const confirmRemoveList = useCallback(() => {
+    if (!deletingList) return;
+    dispatch(removeList(deletingList.id));
+    setDeletingList(null);
+    showToast("List and its items removed");
+  }, [deletingList, dispatch, showToast]);
+
   const listHeader = manageLists ? (
     <View style={styles.listManagement}>
       {showListForm ? (
@@ -189,9 +193,6 @@ export default function HomeScreen({
 
   const listFooter = (
     <View style={styles.footer}>
-      {lists.length === 0 && !manageLists ? (
-        <AddListForm onCreate={createList} />
-      ) : null}
       {query.trim() && visibleLists.length === 0 ? (
         <Text style={styles.noMatches}>
           No lists or items match your search.
@@ -220,7 +221,10 @@ export default function HomeScreen({
             placeholder="Search lists and items"
             placeholderTextColor="#9BA1A6"
             returnKeyType="search"
-            style={styles.searchInput}
+            style={[
+              styles.searchInput,
+              { outlineStyle: "none" } as unknown as TextStyle,
+            ]}
             value={query}
           />
           {query ? (
@@ -239,7 +243,7 @@ export default function HomeScreen({
           contentContainerStyle={styles.listContent}
           data={visibleLists}
           keyExtractor={({ list }) => list.id}
-          ListEmptyComponent={query.trim() ? undefined : <EmptyState />}
+          ListEmptyComponent={query.trim() ? undefined : <EmptyState onAddItem={() => openAddItem()} />}
           ListFooterComponent={listFooter}
           ListHeaderComponent={listHeader ?? undefined}
           renderItem={({ item }) => (
@@ -249,6 +253,7 @@ export default function HomeScreen({
               onToggle={toggle}
               onOpenMenu={setMenuItem}
               onAddItem={openAddItem}
+              onRemoveList={manageLists ? () => setDeletingList(item.list) : undefined}
             />
           )}
           showsVerticalScrollIndicator={false}
@@ -324,6 +329,12 @@ export default function HomeScreen({
         itemName={deletingItem?.name ?? null}
         onCancel={() => setDeletingItem(null)}
         onConfirm={confirmRemove}
+      />
+      <DeleteListConfirmation
+        listName={deletingList?.name ?? null}
+        itemCount={deletingList ? allItems.filter((item) => item.listId === deletingList.id).length : 0}
+        onCancel={() => setDeletingList(null)}
+        onConfirm={confirmRemoveList}
       />
     </SafeAreaView>
   );

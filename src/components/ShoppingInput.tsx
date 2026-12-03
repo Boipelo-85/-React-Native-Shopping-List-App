@@ -1,5 +1,6 @@
+import { AppTextInput as TextInput } from '@/components/AppText';
 import { useState } from "react";
-import { StyleSheet, TextInput, type TextInputProps } from "react-native";
+import { StyleSheet, type TextInputProps } from "react-native";
 
 type ShoppingInputProps = Omit<TextInputProps, "style">;
 

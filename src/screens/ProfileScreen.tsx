@@ -1,6 +1,7 @@
+import { AppText as Text } from '@/components/AppText';
 import { Link, router } from "expo-router";
 import { useState } from "react";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { LogoutConfirmation } from "@/components/LogoutConfirmation";

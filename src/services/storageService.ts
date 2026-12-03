@@ -1,10 +1,13 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
-import { getShoppingItemsStorageKey, STORAGE_KEYS } from '@/constants/storageKeys';
-import type { ShoppingItem } from '@/types/shoppingItem';
-import type { ShoppingList } from '@/types/shoppingList';
-import type { User } from '@/types/user';
-import type { ShoppingState } from '@/store/shoppingSlice';
+import {
+    getShoppingItemsStorageKey,
+    STORAGE_KEYS,
+} from "@/constants/storageKeys";
+import type { ShoppingState } from "@/store/shoppingSlice";
+import type { ShoppingItem } from "@/types/shoppingItem";
+import type { ShoppingList } from "@/types/shoppingList";
+import type { User } from "@/types/user";
 
 let pendingWrite: Promise<void> = Promise.resolve();
 
@@ -18,34 +21,44 @@ function setRecordValue<T>(record: Record<string, T>, key: string, value: T) {
 }
 
 function migrateList(value: unknown): ShoppingList | null {
-  if (typeof value !== 'object' || value === null) return null;
+  if (typeof value !== "object" || value === null) return null;
   const list = value as Partial<ShoppingList>;
-  if (typeof list.id !== 'string' || typeof list.name !== 'string') return null;
+  if (typeof list.id !== "string" || typeof list.name !== "string") return null;
   return { id: list.id, name: list.name };
 }
 
-function migrateItem(value: unknown): (Omit<ShoppingItem, 'listId'> & { listId?: string; category?: string }) | null {
-  if (typeof value !== 'object' || value === null) return null;
-  const item = value as Partial<ShoppingItem> & { isCompleted?: unknown; category?: unknown };
-  const purchased = typeof item.purchased === 'boolean' ? item.purchased : item.isCompleted;
+function migrateItem(
+  value: unknown,
+):
+  | (Omit<ShoppingItem, "listId"> & { listId?: string; category?: string })
+  | null {
+  if (typeof value !== "object" || value === null) return null;
+  const item = value as Partial<ShoppingItem> & {
+    isCompleted?: unknown;
+    category?: unknown;
+  };
+
+  const purchased =
+    typeof item.purchased === "boolean" ? item.purchased : item.isCompleted;
   if (
-    typeof item.id !== 'string' ||
-    typeof item.name !== 'string' ||
-    (item.description !== undefined && typeof item.description !== 'string') ||
-    typeof item.quantity !== 'number' ||
+    typeof item.id !== "string" ||
+    typeof item.name !== "string" ||
+    (item.description !== undefined && typeof item.description !== "string") ||
+    typeof item.quantity !== "number" ||
     !Number.isFinite(item.quantity) ||
-    (item.listId !== undefined && typeof item.listId !== 'string') ||
-    (item.category !== undefined && typeof item.category !== 'string') ||
-    typeof purchased !== 'boolean'
-  ) return null;
+    (item.listId !== undefined && typeof item.listId !== "string") ||
+    (item.category !== undefined && typeof item.category !== "string") ||
+    typeof purchased !== "boolean"
+  )
+    return null;
 
   return {
     id: item.id,
     listId: item.listId,
     name: item.name,
-    description: item.description ?? '',
+    description: item.description ?? "",
     quantity: item.quantity,
-    category: typeof item.category === 'string' ? item.category : undefined,
+    category: typeof item.category === "string" ? item.category : undefined,
     purchased,
   };
 }
@@ -58,13 +71,18 @@ function toShoppingData(value: unknown): ShoppingState {
 
   if (Array.isArray(value)) {
     rawItems = value;
-  } else if (typeof value === 'object' && value !== null) {
+  } else if (typeof value === "object" && value !== null) {
     const data = value as { lists?: unknown; items?: unknown };
-    if (data.items && typeof data.items === 'object') {
-      rawItems = Array.isArray(data.items) ? data.items : Object.values(data.items);
-      rawLists = data.lists && typeof data.lists === 'object'
-        ? (Array.isArray(data.lists) ? data.lists : Object.values(data.lists))
-        : [];
+    if (data.items && typeof data.items === "object") {
+      rawItems = Array.isArray(data.items)
+        ? data.items
+        : Object.values(data.items);
+      rawLists =
+        data.lists && typeof data.lists === "object"
+          ? Array.isArray(data.lists)
+            ? data.lists
+            : Object.values(data.lists)
+          : [];
     } else {
       rawItems = Object.values(value);
     }
@@ -83,12 +101,16 @@ function toShoppingData(value: unknown): ShoppingState {
 
     let listId = item.listId;
     if (!listId || !lists[listId]) {
-      const listName = item.category?.trim() || 'Groceries';
+      const listName = item.category?.trim() || "Groceries";
       let list = Object.values(lists).find(
-        (candidate) => candidate.name.toLocaleLowerCase() === listName.toLocaleLowerCase(),
+        (candidate) =>
+          candidate.name.toLocaleLowerCase() === listName.toLocaleLowerCase(),
       );
       if (!list) {
-        list = { id: `legacy-${encodeURIComponent(listName.toLocaleLowerCase())}`, name: listName };
+        list = {
+          id: `legacy-${encodeURIComponent(listName.toLocaleLowerCase())}`,
+          name: listName,
+        };
         setRecordValue(lists, list.id, list);
       }
       listId = list.id;
@@ -109,28 +131,36 @@ function toShoppingData(value: unknown): ShoppingState {
 
 export async function loadShoppingData(userId: string): Promise<ShoppingState> {
   const userDataKey = getShoppingItemsStorageKey(userId);
-  const serializedData = await AsyncStorage.getItem(userDataKey)
-    ?? await AsyncStorage.getItem(STORAGE_KEYS.legacyShoppingItems);
+  const serializedData =
+    (await AsyncStorage.getItem(userDataKey)) ??
+    (await AsyncStorage.getItem(STORAGE_KEYS.legacyShoppingItems));
   if (!serializedData) return { lists: {}, items: {} };
 
   const data = toShoppingData(JSON.parse(serializedData));
-  if (await AsyncStorage.getItem(userDataKey) === null) {
+  if ((await AsyncStorage.getItem(userDataKey)) === null) {
     await saveShoppingData(userId, data);
     await AsyncStorage.removeItem(STORAGE_KEYS.legacyShoppingItems);
   }
   return data;
 }
 
-export function saveShoppingData(userId: string, data: ShoppingState): Promise<void> {
+export function saveShoppingData(
+  userId: string,
+  data: ShoppingState,
+): Promise<void> {
   const serializedData = JSON.stringify(data);
   const nextWrite = pendingWrite
     .catch(() => undefined)
-    .then(() => AsyncStorage.setItem(getShoppingItemsStorageKey(userId), serializedData));
+    .then(() =>
+      AsyncStorage.setItem(getShoppingItemsStorageKey(userId), serializedData),
+    );
   pendingWrite = nextWrite;
   return nextWrite;
 }
 
-export async function initializeShoppingDataForUser(userId: string): Promise<void> {
+export async function initializeShoppingDataForUser(
+  userId: string,
+): Promise<void> {
   await saveShoppingData(userId, { lists: {}, items: {} });
   await AsyncStorage.removeItem(STORAGE_KEYS.legacyShoppingItems);
 }
@@ -140,22 +170,24 @@ export async function loadCurrentUser(): Promise<User | null> {
   if (!serializedUser) return null;
 
   const value: unknown = JSON.parse(serializedUser);
-  if (typeof value !== 'object' || value === null) return null;
+  if (typeof value !== "object" || value === null) return null;
   const user = value as Partial<User>;
   if (
-    typeof user.id !== 'string' ||
-    typeof user.name !== 'string' ||
-    typeof user.surname !== 'string' ||
-    typeof user.email !== 'string'
-  ) return null;
+    typeof user.id !== "string" ||
+    typeof user.name !== "string" ||
+    typeof user.surname !== "string" ||
+    typeof user.email !== "string"
+  )
+    return null;
 
   return {
     id: user.id,
     name: user.name,
     surname: user.surname,
     email: user.email,
-    photo: typeof user.photo === 'string' ? user.photo : undefined,
-    accessToken: typeof user.accessToken === 'string' ? user.accessToken : undefined,
+    photo: typeof user.photo === "string" ? user.photo : undefined,
+    accessToken:
+      typeof user.accessToken === "string" ? user.accessToken : undefined,
   };
 }
 

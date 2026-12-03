@@ -1,3 +1,4 @@
+import { AppText as Text } from '@/components/AppText';
 import {
   Tabs,
   TabList,
@@ -8,7 +9,7 @@ import {
 } from 'expo-router/ui';
 import { SymbolView } from 'expo-symbols';
 import type { ComponentProps } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 type CrossPlatformSymbol = ComponentProps<typeof SymbolView>['name'];
 

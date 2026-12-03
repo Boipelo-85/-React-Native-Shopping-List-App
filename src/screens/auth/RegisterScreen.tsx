@@ -1,15 +1,8 @@
+import { AppText as Text } from '@/components/AppText';
+import { AppTextInput as TextInput } from '@/components/AppText';
 import { Link, router } from "expo-router";
 import { useState, type ReactNode } from "react";
-import {
-    KeyboardAvoidingView,
-    Platform,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
-} from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 

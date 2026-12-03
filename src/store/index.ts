@@ -7,6 +7,7 @@ import {
   addList,
   clearShoppingData,
   removeItem,
+  removeList,
   toggleItem,
   editItem,
 } from './shoppingSlice';
@@ -39,6 +40,7 @@ startAppListening({
     editItem,
     toggleItem,
     removeItem,
+    removeList,
     clearShoppingData,
   ),
   effect: async (_action, listenerApi) => {

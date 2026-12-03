@@ -1,5 +1,7 @@
+import { AppText as Text } from '@/components/AppText';
+import { AppTextInput as TextInput } from '@/components/AppText';
 import { useEffect, useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Modal, Pressable, StyleSheet, View } from "react-native";
 
 import { QuantityInput } from "@/components/QuantityInput";
 import { ShoppingInput } from "@/components/ShoppingInput";

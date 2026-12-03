@@ -26,6 +26,12 @@ const shoppingSlice = createSlice({
     addList(state, action: PayloadAction<ShoppingList>) {
       state.lists[action.payload.id] = action.payload;
     },
+    removeList(state, action: PayloadAction<string>) {
+      delete state.lists[action.payload];
+      for (const [itemId, item] of Object.entries(state.items)) {
+        if (item.listId === action.payload) delete state.items[itemId];
+      }
+    },
     addItem(state, action: PayloadAction<ShoppingItem>) {
       state.items[action.payload.id] = action.payload;
     },
@@ -65,6 +71,7 @@ const shoppingSlice = createSlice({
 export const {
   hydrateShoppingData,
   addList,
+  removeList,
   addItem,
   editItem,
   toggleItem,

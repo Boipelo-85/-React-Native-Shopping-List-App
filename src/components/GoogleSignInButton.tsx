@@ -1,15 +1,9 @@
+import { AppText as Text } from '@/components/AppText';
 import * as Google from "expo-auth-session/providers/google";
 import * as WebBrowser from "expo-web-browser";
 import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from "react-native";
 
 import { useAppDispatch } from "@/hooks/reduxHooks";
 import { loadShoppingData, saveCurrentUser } from "@/services/storageService";

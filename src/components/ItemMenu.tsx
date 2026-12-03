@@ -1,4 +1,5 @@
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AppText as Text } from '@/components/AppText';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
 interface ItemMenuProps {
   visible: boolean;

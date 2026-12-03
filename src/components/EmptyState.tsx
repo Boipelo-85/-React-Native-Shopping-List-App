@@ -1,8 +1,9 @@
+import { AppText as Text } from '@/components/AppText';
 import { SymbolView } from "expo-symbols";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 //Empty state section
-export function EmptyState() {
+export function EmptyState({ onAddItem }: { onAddItem: () => void }) {
   return (
     <View style={styles.container}>
       <SymbolView
@@ -10,10 +11,15 @@ export function EmptyState() {
         size={36}
         tintColor="#2588D9"
       />
-      <Text style={styles.title}>No lists yet</Text>
-      <Text style={styles.message}>
-        Create a list such as Groceries, then add items to it.
-      </Text>
+      <Text style={styles.title}>No items yet</Text>
+      <Text style={styles.message}>Add your first item to get started.</Text>
+      <Pressable
+        accessibilityRole="button"
+        onPress={onAddItem}
+        style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
+      >
+        <Text style={styles.addButtonText}>+ Add item</Text>
+      </Pressable>
     </View>
   );
 }
@@ -35,4 +41,16 @@ const styles = StyleSheet.create({
     fontSize: 14,
     textAlign: "center",
   },
+  addButton: {
+    minHeight: 44,
+    minWidth: 140,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 8,
+    paddingHorizontal: 18,
+    borderRadius: 12,
+    backgroundColor: "#2588D9",
+  },
+  addButtonText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
+  pressed: { opacity: 0.75 },
 });
