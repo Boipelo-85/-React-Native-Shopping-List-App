@@ -8,7 +8,7 @@ export function EmptyState() {
       <SymbolView
         name={{ ios: "cart", android: "shopping_cart", web: "shopping_cart" }}
         size={36}
-        tintColor="#2667E8"
+        tintColor="#2588D9"
       />
       <Text style={styles.title}>No lists yet</Text>
       <Text style={styles.message}>

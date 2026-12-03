@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#C9CDD4",
+    borderColor: "#D3DCE7",
     borderRadius: 12,
     overflow: "hidden",
   },

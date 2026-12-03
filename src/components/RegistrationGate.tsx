@@ -9,20 +9,19 @@ export function RegistrationGate({ children }: PropsWithChildren) {
   const segments = useSegments();
   const route = segments[0];
   const isAuthRoute = route === 'register' || route === 'login';
-  const isOnRegister = route === 'register';
 
   useEffect(() => {
-    if (!user && !isOnRegister) {
-      router.replace('/register');
+    if (!user && !isAuthRoute) {
+      router.replace('/login');
     } else if (user && isAuthRoute) {
       router.replace('/(tabs)');
     }
-  }, [isAuthRoute, isOnRegister, user]);
+  }, [isAuthRoute, user]);
 
-  if ((!user && !isOnRegister) || (user && isAuthRoute)) {
+  if ((!user && !isAuthRoute) || (user && isAuthRoute)) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator color="#2667E8" />
+        <ActivityIndicator color="#2588D9" />
       </View>
     );
   }
@@ -35,6 +34,6 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F7F6F3',
+    backgroundColor: '#F2F6FB',
   },
 });

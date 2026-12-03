@@ -45,7 +45,7 @@ export function TabButton({ children, isFocused, ref: _tabRef, ...props }: TabTr
   return (
     <Pressable {...props} style={({ pressed }) => pressed && styles.pressed}>
       <View style={[styles.tabButton, isFocused && styles.tabButtonSelected]}>
-        <SymbolView name={symbol} size={19} tintColor={isFocused ? '#D85F6E' : '#626A73'} />
+        <SymbolView name={symbol} size={19} tintColor={isFocused ? '#2588D9' : '#626A73'} />
         <Text style={[styles.tabLabel, isFocused && styles.tabLabelSelected]}>{children}</Text>
       </View>
     </Pressable>
@@ -94,14 +94,14 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   tabButtonSelected: {
-    backgroundColor: '#FCEDEF',
+    backgroundColor: '#EAF4FC',
   },
   tabLabel: {
     color: '#626A73',
     fontSize: 10,
   },
   tabLabelSelected: {
-    color: '#D85F6E',
+    color: '#2588D9',
     fontWeight: '600',
   },
   pressed: {

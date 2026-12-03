@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   input: {
     minHeight: 48,
     borderWidth: 1,
-    borderColor: "#C9CDD4",
+    borderColor: "#D3DCE7",
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 16,
     borderRadius: 12,
-    backgroundColor: "#2667E8",
+    backgroundColor: "#2588D9",
   },
   primaryText: {
     color: "#FFFFFF",

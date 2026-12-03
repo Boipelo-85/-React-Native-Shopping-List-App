@@ -1,20 +1,27 @@
-import { Link, router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Link, router } from "expo-router";
+import { useState } from "react";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { useAppDispatch, useAppSelector } from '@/hooks/reduxHooks';
-import { saveCurrentUser } from '@/services/storageService';
-import { clearCurrentUser } from '@/store/userSlice';
+import { LogoutConfirmation } from "@/components/LogoutConfirmation";
+import { useAppDispatch, useAppSelector } from "@/hooks/reduxHooks";
+import { saveCurrentUser } from "@/services/storageService";
+import { clearCurrentUser } from "@/store/userSlice";
 
 export default function ProfileScreen() {
+  const [confirmLogoutVisible, setConfirmLogoutVisible] = useState(false);
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.user.currentUser);
-  const fullName = user ? `${user.name} ${user.surname}` : 'Guest';
+  const fullName = user ? `${user.name} ${user.surname}` : "Guest";
 
-  const signOut = () => {
+  const signOut = async () => {
+    try {
+      await saveCurrentUser(null);
+    } catch (error) {
+      console.warn("Could not clear the saved profile.", error);
+    }
     dispatch(clearCurrentUser());
-    void saveCurrentUser(null);
-    router.replace('/register');
+    router.replace("/login");
   };
 
   return (
@@ -23,16 +30,25 @@ export default function ProfileScreen() {
         <Text style={styles.title}>Profile</Text>
         <View style={styles.profileCard}>
           <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{user?.name.charAt(0).toUpperCase() ?? 'G'}</Text>
+            {user?.photo ? (
+              <Image source={{ uri: user.photo }} style={styles.avatarImage} />
+            ) : (
+              <Text style={styles.avatarText}>
+                {user?.name.charAt(0).toUpperCase() ?? "G"}
+              </Text>
+            )}
           </View>
           <Text style={styles.name}>{fullName}</Text>
-          <Text style={styles.email}>{user?.email ?? 'Sign in to see your account details.'}</Text>
+          <Text style={styles.email}>
+            {user?.email ?? "Sign in to see your account details."}
+          </Text>
         </View>
         {user ? (
           <Pressable
             accessibilityRole="button"
-            onPress={signOut}
-            style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
+            onPress={() => setConfirmLogoutVisible(true)}
+            style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+          >
             <Text style={styles.buttonText}>Log out</Text>
           </Pressable>
         ) : (
@@ -41,6 +57,14 @@ export default function ProfileScreen() {
           </Link>
         )}
       </View>
+      <LogoutConfirmation
+        visible={confirmLogoutVisible}
+        onCancel={() => setConfirmLogoutVisible(false)}
+        onConfirm={() => {
+          setConfirmLogoutVisible(false);
+          void signOut();
+        }}
+      />
     </SafeAreaView>
   );
 }
@@ -48,69 +72,70 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F7F6F3',
+    backgroundColor: "#F2F6FB",
   },
   content: {
-    width: '100%',
+    width: "100%",
     maxWidth: 600,
-    alignSelf: 'center',
+    alignSelf: "center",
     padding: 20,
   },
   title: {
-    color: '#262A2E',
+    color: "#262A2E",
     fontSize: 22,
-    fontWeight: '700',
+    fontWeight: "700",
     marginBottom: 18,
   },
   profileCard: {
-    alignItems: 'center',
+    alignItems: "center",
     padding: 24,
     borderRadius: 24,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#FFFFFF",
   },
   avatar: {
     width: 72,
     height: 72,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     borderRadius: 36,
-    backgroundColor: '#FCEDEF',
+    backgroundColor: "#EAF4FC",
   },
   avatarText: {
-    color: '#D85F6E',
+    color: "#2588D9",
     fontSize: 26,
-    fontWeight: '700',
+    fontWeight: "700",
   },
+  avatarImage: { width: "100%", height: "100%", borderRadius: 36 },
   name: {
-    color: '#262A2E',
+    color: "#262A2E",
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: "700",
     marginTop: 14,
   },
   email: {
-    color: '#7C858D',
+    color: "#7C858D",
     fontSize: 14,
     marginTop: 5,
   },
   button: {
     minHeight: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     marginTop: 16,
     borderRadius: 15,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#FFFFFF",
   },
   buttonText: {
-    color: '#B42318',
+    color: "#B42318",
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   loginLink: {
-    alignSelf: 'center',
+    alignSelf: "center",
     marginTop: 20,
-    color: '#D85F6E',
+    color: "#2588D9",
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   pressed: {
     opacity: 0.7,

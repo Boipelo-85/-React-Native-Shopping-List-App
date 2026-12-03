@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
   newListRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   createListButton: { minHeight: 42, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 10, backgroundColor: '#EAF4FC' },
   createListText: { color: '#176CAF', fontSize: 13, fontWeight: '700' },
-  input: { minHeight: 48, borderWidth: 1, borderColor: '#C9CDD4', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, color: '#20242B', backgroundColor: '#FFFFFF', fontSize: 16 },
+  input: { minHeight: 48, borderWidth: 1, borderColor: '#D3DCE7', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, color: '#20242B', backgroundColor: '#FFFFFF', fontSize: 16 },
   descriptionInput: { minHeight: 72, textAlignVertical: 'top' },
   quantityField: { gap: 6 },
   addButton: { minHeight: 46, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: '#2588D9' },

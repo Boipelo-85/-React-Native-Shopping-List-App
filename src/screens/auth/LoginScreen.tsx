@@ -11,12 +11,15 @@ import {
     View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 
 export default function LoginScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
   const [message, setMessage] = useState("");
+  const [focusedField, setFocusedField] = useState<string | null>(null);
 
   const login = () => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
@@ -28,10 +31,6 @@ export default function LoginScreen() {
       return;
     }
     setMessage("Email and password sign-in is not connected yet.");
-  };
-
-  const showProviderMessage = (provider: string) => {
-    setMessage(`${provider} sign-in is not configured yet.`);
   };
 
   return (
@@ -57,6 +56,8 @@ export default function LoginScreen() {
                 autoCapitalize="none"
                 autoComplete="email"
                 keyboardType="email-address"
+                onFocus={() => setFocusedField("email")}
+                onBlur={() => setFocusedField(null)}
                 onChangeText={(value) => {
                   setEmail(value);
                   setMessage("");
@@ -64,7 +65,7 @@ export default function LoginScreen() {
                 placeholder="Enter your email"
                 placeholderTextColor="#9299A5"
                 returnKeyType="next"
-                style={styles.input}
+                style={[styles.input, focusedField === "email" && styles.inputFocused]}
                 value={email}
               />
             </View>
@@ -76,6 +77,8 @@ export default function LoginScreen() {
                   accessibilityLabel="Password"
                   autoCapitalize="none"
                   autoComplete="current-password"
+                  onFocus={() => setFocusedField("password")}
+                  onBlur={() => setFocusedField(null)}
                   onChangeText={(value) => {
                     setPassword(value);
                     setMessage("");
@@ -84,7 +87,7 @@ export default function LoginScreen() {
                   placeholderTextColor="#9299A5"
                   returnKeyType="done"
                   secureTextEntry={!passwordVisible}
-                  style={[styles.input, styles.passwordInput]}
+                  style={[styles.input, styles.passwordInput, focusedField === "password" && styles.inputFocused]}
                   value={password}
                 />
                 <Pressable
@@ -102,7 +105,18 @@ export default function LoginScreen() {
               </View>
             </View>
 
-            <View style={styles.forgotRow}>
+            <View style={styles.optionsRow}>
+              <Pressable
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: rememberMe }}
+                onPress={() => setRememberMe((checked) => !checked)}
+                style={styles.rememberButton}
+              >
+                <View style={[styles.checkbox, rememberMe && styles.checkboxChecked]}>
+                  {rememberMe ? <Text style={styles.checkmark}>✓</Text> : null}
+                </View>
+                <Text style={styles.rememberText}>Remember me</Text>
+              </Pressable>
               <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ disabled: true }}
@@ -132,36 +146,13 @@ export default function LoginScreen() {
               <View style={styles.divider} />
             </View>
 
-            <View style={styles.socialRow}>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => showProviderMessage("Google")}
-                style={({ pressed }) => [
-                  styles.socialButton,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <Text style={styles.googleMark}>G</Text>
-                <Text style={styles.socialText}>Google</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => showProviderMessage("Facebook")}
-                style={({ pressed }) => [
-                  styles.socialButton,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <Text style={styles.facebookMark}>f</Text>
-                <Text style={styles.socialText}>Facebook</Text>
-              </Pressable>
-            </View>
+            <GoogleSignInButton />
 
             <View style={styles.footer}>
               <Text style={styles.footerText}>
                 Don&apos;t have an account?{" "}
               </Text>
-              <Link href="/register" style={styles.footerLink}>
+              <Link href="/register" replace style={styles.footerLink}>
                 Sign up
               </Link>
             </View>
@@ -225,6 +216,7 @@ const styles = StyleSheet.create({
     color: "#20242B",
     fontSize: 14,
   },
+  inputFocused: { borderColor: "#2588D9" },
   passwordContainer: {
     position: "relative",
     justifyContent: "center",
@@ -244,10 +236,41 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "600",
   },
-  forgotRow: {
-    alignItems: "flex-end",
+  optionsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     marginTop: -6,
     marginBottom: 12,
+  },
+  rememberButton: {
+    minHeight: 30,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+  },
+  checkbox: {
+    width: 16,
+    height: 16,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: "#B8C1CC",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  checkboxChecked: {
+    borderColor: "#2588D9",
+    backgroundColor: "#2588D9",
+  },
+  checkmark: {
+    color: "#FFFFFF",
+    fontSize: 11,
+    lineHeight: 14,
+    fontWeight: "700",
+  },
+  rememberText: {
+    color: "#707A87",
+    fontSize: 12,
   },
   forgotButton: {
     minHeight: 30,
@@ -255,7 +278,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   forgotText: {
-    color: "#1689E8",
+    color: "#2588D9",
     fontSize: 12,
   },
   loginButton: {
@@ -263,7 +286,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 24,
-    backgroundColor: "#1689E8",
+    backgroundColor: "#2588D9",
   },
   loginText: {
     color: "#FFFFFF",
@@ -294,37 +317,6 @@ const styles = StyleSheet.create({
     color: "#7C8590",
     fontSize: 12,
   },
-  socialRow: {
-    flexDirection: "row",
-    gap: 12,
-  },
-  socialButton: {
-    minHeight: 46,
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    borderRadius: 23,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E7EBF0",
-  },
-  googleMark: {
-    color: "#4285F4",
-    fontSize: 17,
-    fontWeight: "800",
-  },
-  facebookMark: {
-    color: "#1877F2",
-    fontSize: 20,
-    fontWeight: "800",
-  },
-  socialText: {
-    color: "#49515B",
-    fontSize: 13,
-    fontWeight: "600",
-  },
   footer: {
     flexDirection: "row",
     justifyContent: "center",
@@ -335,7 +327,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   footerLink: {
-    color: "#1689E8",
+    color: "#2588D9",
     fontSize: 12,
     fontWeight: "600",
   },

@@ -1,20 +1,22 @@
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
-import type { ShoppingItem } from '@/types/shoppingItem';
-import type { ShoppingList } from '@/types/shoppingList';
+import type { ShoppingItem } from "@/types/shoppingItem";
+import type { ShoppingList } from "@/types/shoppingList";
 
 export interface ShoppingState {
   lists: Record<string, ShoppingList>;
   items: Record<string, ShoppingItem>;
 }
 
+//Declaring list and items section
 const initialState: ShoppingState = {
   lists: {},
   items: {},
 };
 
+//Shopping slice section
 const shoppingSlice = createSlice({
-  name: 'shopping',
+  name: "shopping",
   initialState,
   reducers: {
     hydrateShoppingData(state, action: PayloadAction<ShoppingState>) {
@@ -29,7 +31,12 @@ const shoppingSlice = createSlice({
     },
     editItem(
       state,
-      action: PayloadAction<{ id: string; name: string; description: string; quantity: number }>,
+      action: PayloadAction<{
+        id: string;
+        name: string;
+        description: string;
+        quantity: number;
+      }>,
     ) {
       const item = state.items[action.payload.id];
       if (item) {
@@ -54,6 +61,7 @@ const shoppingSlice = createSlice({
   },
 });
 
+//Export section
 export const {
   hydrateShoppingData,
   addList,

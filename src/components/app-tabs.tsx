@@ -1,38 +1,110 @@
-import { NativeTabs } from 'expo-router/native-tabs';
-import { useColorScheme } from 'react-native';
+import {
+  Tabs,
+  TabList,
+  TabTrigger,
+  TabSlot,
+  type TabTriggerSlotProps,
+  type TabListProps,
+} from 'expo-router/ui';
+import { SymbolView } from 'expo-symbols';
+import type { ComponentProps } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Colors } from '@/constants/theme';
+type CrossPlatformSymbol = ComponentProps<typeof SymbolView>['name'];
 
 export default function AppTabs() {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
-
   return (
-    <NativeTabs
-      backgroundColor={colors.background}
-      indicatorColor={colors.backgroundElement}
-      tintColor="#D85F6E"
-      labelStyle={{ selected: { color: '#D85F6E' } }}>
-      <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="lists">
-        <NativeTabs.Trigger.Label>Lists</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          sf={{ default: 'list.bullet', selected: 'list.bullet' }}
-          md="format_list_bulleted"
-        />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="profile">
-        <NativeTabs.Trigger.Label>Profile</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          sf={{ default: 'person.crop.circle', selected: 'person.crop.circle.fill' }}
-          md="person"
-        />
-      </NativeTabs.Trigger>
-    </NativeTabs>
+    <Tabs>
+      <TabSlot style={{ height: '100%' }} />
+      <TabList asChild>
+        <CustomTabList>
+          <TabTrigger name="home" href="/(tabs)" asChild>
+            <TabButton>Home</TabButton>
+          </TabTrigger>
+          <TabTrigger name="lists" href="/(tabs)/lists" asChild>
+            <TabButton>Lists</TabButton>
+          </TabTrigger>
+          <TabTrigger name="profile" href="/(tabs)/profile" asChild>
+            <TabButton>Profile</TabButton>
+          </TabTrigger>
+        </CustomTabList>
+      </TabList>
+    </Tabs>
   );
 }
+
+function TabButton({ children, isFocused, ref: _tabRef, ...props }: TabTriggerSlotProps) {
+  const label = String(children);
+  const symbol: CrossPlatformSymbol =
+    label === 'Home'
+      ? { ios: 'house', android: 'home', web: 'home' }
+      : label === 'Lists'
+        ? { ios: 'list.bullet', android: 'checklist', web: 'checklist' }
+        : { ios: 'person.crop.circle', android: 'person', web: 'person' };
+
+  return (
+    <Pressable {...props} style={({ pressed }) => pressed && styles.pressed}>
+      <View style={[styles.tabButton, isFocused && styles.tabButtonSelected]}>
+        <SymbolView name={symbol} size={19} tintColor={isFocused ? '#2588D9' : '#626A73'} />
+        <Text style={[styles.tabLabel, isFocused && styles.tabLabelSelected]}>{children}</Text>
+      </View>
+    </Pressable>
+  );
+}
+
+function CustomTabList(props: TabListProps) {
+  return (
+    <View {...props} style={styles.tabListContainer}>
+      <View style={styles.innerContainer}>{props.children}</View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  tabListContainer: {
+    position: 'absolute',
+    bottom: 10,
+    width: '100%',
+    alignItems: 'center',
+  },
+  innerContainer: {
+    width: '90%',
+    maxWidth: 380,
+    minHeight: 64,
+    padding: 6,
+    borderRadius: 24,
+    backgroundColor: '#FFFFFF',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#20242B',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.12,
+    shadowRadius: 12,
+    elevation: 5,
+  },
+  tabButton: {
+    minWidth: 76,
+    minHeight: 52,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+  },
+  tabButtonSelected: {
+    backgroundColor: '#EAF4FC',
+  },
+  tabLabel: {
+    color: '#626A73',
+    fontSize: 10,
+  },
+  tabLabelSelected: {
+    color: '#2588D9',
+    fontWeight: '600',
+  },
+  pressed: {
+    opacity: 0.65,
+  },
+});

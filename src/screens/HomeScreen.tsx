@@ -51,6 +51,7 @@ export default function HomeScreen({
   const lists = useMemo(() => Object.values(listsById), [listsById]);
   const allItems = useMemo(() => Object.values(itemsById), [itemsById]);
   const [query, setQuery] = useState("");
+  const [searchFocused, setSearchFocused] = useState(false);
   const [showListForm, setShowListForm] = useState(false);
   const [isAddItemOpen, setIsAddItemOpen] = useState(false);
   const [selectedListId, setSelectedListId] = useState<string | undefined>();
@@ -205,7 +206,7 @@ export default function HomeScreen({
         <View style={styles.topBar}>
           <Text style={styles.screenTitle}>{screenTitle}</Text>
         </View>
-        <View style={styles.searchBar}>
+        <View style={[styles.searchBar, searchFocused && styles.searchBarFocused]}>
           <SymbolView
             name={{ ios: "magnifyingglass", android: "search", web: "search" }}
             size={18}
@@ -214,6 +215,8 @@ export default function HomeScreen({
           <TextInput
             accessibilityLabel="Search lists and items"
             onChangeText={setQuery}
+            onFocus={() => setSearchFocused(true)}
+            onBlur={() => setSearchFocused(false)}
             placeholder="Search lists and items"
             placeholderTextColor="#9BA1A6"
             returnKeyType="search"
@@ -327,7 +330,7 @@ export default function HomeScreen({
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#F6F5F1" },
+  safeArea: { flex: 1, backgroundColor: "#F2F6FB" },
   container: {
     flex: 1,
     width: "100%",
@@ -353,8 +356,9 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#ECEBE7",
+    borderColor: "#E1E8F0",
   },
+  searchBarFocused: { borderColor: "#2588D9" },
   searchInput: {
     flex: 1,
     minHeight: 44,
@@ -406,7 +410,7 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     padding: 18,
     borderRadius: 22,
-    backgroundColor: "#F7F6F3",
+    backgroundColor: "#F2F6FB",
   },
   modalHeader: {
     minHeight: 38,

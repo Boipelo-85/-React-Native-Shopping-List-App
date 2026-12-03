@@ -2,6 +2,7 @@ import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
 import type { User } from "@/types/user";
 
+//User state desclaration section
 export interface UserState {
   currentUser: User | null;
 }
@@ -10,6 +11,7 @@ const initialState: UserState = {
   currentUser: null,
 };
 
+//User initialstate values section
 const userSlice = createSlice({
   name: "user",
   initialState,
@@ -28,6 +30,7 @@ const userSlice = createSlice({
   },
 });
 
+//Export section of the function declared above
 export const { setCurrentUser, updateCurrentUser, clearCurrentUser } =
   userSlice.actions;
 export default userSlice.reducer;

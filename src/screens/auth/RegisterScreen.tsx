@@ -11,6 +11,7 @@ import {
     View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 
 import { useAppDispatch } from "@/hooks/reduxHooks";
 import {
@@ -53,8 +54,8 @@ export default function RegisterScreen() {
   const [confirmPasswordVisible, setConfirmPasswordVisible] = useState(false);
   const [agreedToPrivacy, setAgreedToPrivacy] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
-  const [googleMessage, setGoogleMessage] = useState("");
   const [storageError, setStorageError] = useState("");
+  const [focusedField, setFocusedField] = useState<string | null>(null);
 
   const submit = () => {
     const nextErrors: FormErrors = {};
@@ -116,11 +117,13 @@ export default function RegisterScreen() {
                 accessibilityLabel="Name"
                 autoCapitalize="words"
                 autoComplete="given-name"
+                onFocus={() => setFocusedField("name")}
+                onBlur={() => setFocusedField(null)}
                 onChangeText={setName}
                 placeholder="Enter your name"
                 placeholderTextColor="#9299A5"
                 returnKeyType="next"
-                style={styles.input}
+                style={[styles.input, focusedField === "name" && styles.inputFocused]}
                 value={name}
               />
             </Field>
@@ -130,11 +133,13 @@ export default function RegisterScreen() {
                 accessibilityLabel="Surname"
                 autoCapitalize="words"
                 autoComplete="family-name"
+                onFocus={() => setFocusedField("surname")}
+                onBlur={() => setFocusedField(null)}
                 onChangeText={setSurname}
                 placeholder="Enter your surname"
                 placeholderTextColor="#9299A5"
                 returnKeyType="next"
-                style={styles.input}
+                style={[styles.input, focusedField === "surname" && styles.inputFocused]}
                 value={surname}
               />
             </Field>
@@ -145,11 +150,13 @@ export default function RegisterScreen() {
                 autoCapitalize="none"
                 autoComplete="email"
                 keyboardType="email-address"
+                onFocus={() => setFocusedField("email")}
+                onBlur={() => setFocusedField(null)}
                 onChangeText={setEmail}
                 placeholder="Enter your email"
                 placeholderTextColor="#9299A5"
                 returnKeyType="next"
-                style={styles.input}
+                style={[styles.input, focusedField === "email" && styles.inputFocused]}
                 value={email}
               />
             </Field>
@@ -160,12 +167,14 @@ export default function RegisterScreen() {
                   accessibilityLabel="Password"
                   autoCapitalize="none"
                   autoComplete="new-password"
+                  onFocus={() => setFocusedField("password")}
+                  onBlur={() => setFocusedField(null)}
                   onChangeText={setPassword}
                   placeholder="Enter your password"
                   placeholderTextColor="#9299A5"
                   returnKeyType="next"
                   secureTextEntry={!passwordVisible}
-                  style={[styles.input, styles.passwordInput]}
+                  style={[styles.input, styles.passwordInput, focusedField === "password" && styles.inputFocused]}
                   value={password}
                 />
                 <Pressable
@@ -189,12 +198,14 @@ export default function RegisterScreen() {
                   accessibilityLabel="Confirm password"
                   autoCapitalize="none"
                   autoComplete="new-password"
+                  onFocus={() => setFocusedField("confirmPassword")}
+                  onBlur={() => setFocusedField(null)}
                   onChangeText={setConfirmPassword}
                   placeholder="Re-enter your password"
                   placeholderTextColor="#9299A5"
                   returnKeyType="done"
                   secureTextEntry={!confirmPasswordVisible}
-                  style={[styles.input, styles.passwordInput]}
+                  style={[styles.input, styles.passwordInput, focusedField === "confirmPassword" && styles.inputFocused]}
                   value={confirmPassword}
                 />
                 <Pressable
@@ -262,26 +273,11 @@ export default function RegisterScreen() {
               <View style={styles.divider} />
             </View>
 
-            <Pressable
-              accessibilityRole="button"
-              onPress={() =>
-                setGoogleMessage("Google sign-in is not set up yet.")
-              }
-              style={({ pressed }) => [
-                styles.googleButton,
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text style={styles.googleMark}>G</Text>
-              <Text style={styles.googleText}>Google</Text>
-            </Pressable>
-            {googleMessage ? (
-              <Text style={styles.googleMessage}>{googleMessage}</Text>
-            ) : null}
+            <GoogleSignInButton />
 
             <View style={styles.footer}>
               <Text style={styles.footerText}>Already have an account? </Text>
-              <Link href="/login" style={styles.footerLink}>
+              <Link href="/login" replace style={styles.footerLink}>
                 Log in
               </Link>
             </View>
@@ -348,6 +344,7 @@ const styles = StyleSheet.create({
     color: "#20242B",
     fontSize: 14,
   },
+  inputFocused: { borderColor: "#2588D9" },
   passwordContainer: {
     position: "relative",
     justifyContent: "center",
@@ -389,8 +386,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   checkboxChecked: {
-    backgroundColor: "#1689E8",
-    borderColor: "#1689E8",
+    backgroundColor: "#2588D9",
+    borderColor: "#2588D9",
   },
   checkmark: {
     color: "#FFFFFF",
@@ -407,7 +404,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 24,
-    backgroundColor: "#1689E8",
+    backgroundColor: "#2588D9",
   },
   submitText: {
     color: "#FFFFFF",
@@ -432,33 +429,6 @@ const styles = StyleSheet.create({
     color: "#7C8590",
     fontSize: 12,
   },
-  googleButton: {
-    minHeight: 46,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 9,
-    borderRadius: 23,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E7EBF0",
-  },
-  googleMark: {
-    color: "#4285F4",
-    fontSize: 17,
-    fontWeight: "800",
-  },
-  googleText: {
-    color: "#49515B",
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  googleMessage: {
-    marginTop: 8,
-    color: "#77818D",
-    fontSize: 12,
-    textAlign: "center",
-  },
   footer: {
     flexDirection: "row",
     justifyContent: "center",
@@ -469,7 +439,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   footerLink: {
-    color: "#1689E8",
+    color: "#2588D9",
     fontSize: 12,
     fontWeight: "600",
   },

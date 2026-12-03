@@ -97,8 +97,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   checkboxChecked: {
-    backgroundColor: "#2667E8",
-    borderColor: "#2667E8",
+    backgroundColor: "#2588D9",
+    borderColor: "#2588D9",
   },
   checkmark: {
     color: "#FFFFFF",
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   actionText: {
-    color: "#2667E8",
+    color: "#2588D9",
     fontWeight: "600",
   },
   deleteText: {

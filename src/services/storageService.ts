@@ -149,7 +149,14 @@ export async function loadCurrentUser(): Promise<User | null> {
     typeof user.email !== 'string'
   ) return null;
 
-  return { id: user.id, name: user.name, surname: user.surname, email: user.email };
+  return {
+    id: user.id,
+    name: user.name,
+    surname: user.surname,
+    email: user.email,
+    photo: typeof user.photo === 'string' ? user.photo : undefined,
+    accessToken: typeof user.accessToken === 'string' ? user.accessToken : undefined,
+  };
 }
 
 export async function saveCurrentUser(user: User | null): Promise<void> {
