@@ -1,22 +1,24 @@
-import { AppText as Text } from '@/components/AppText';
+import { AppText as Text } from "@/components/AppText";
 import {
-  Tabs,
-  TabList,
-  TabTrigger,
-  TabSlot,
-  type TabTriggerSlotProps,
-  type TabListProps,
-} from 'expo-router/ui';
-import { SymbolView } from 'expo-symbols';
-import type { ComponentProps } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+    TabList,
+    Tabs,
+    TabSlot,
+    TabTrigger,
+    type TabListProps,
+    type TabTriggerSlotProps,
+} from "expo-router/ui";
+import { SymbolView } from "expo-symbols";
+import type { ComponentProps } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
 
-type CrossPlatformSymbol = ComponentProps<typeof SymbolView>['name'];
+//Initizalizing the platform system section
+type CrossPlatformSymbol = ComponentProps<typeof SymbolView>["name"];
 
+//Tab swtich section . for lal three tabs (Home,List,Profile)
 export default function AppTabs() {
   return (
     <Tabs>
-      <TabSlot style={{ height: '100%' }} />
+      <TabSlot style={{ height: "100%" }} />
       <TabList asChild>
         <CustomTabList>
           <TabTrigger name="home" href="/(tabs)" asChild>
@@ -34,25 +36,39 @@ export default function AppTabs() {
   );
 }
 
-function TabButton({ children, isFocused, ref: _tabRef, ...props }: TabTriggerSlotProps) {
+//Tab section for variables
+//Toggle section for three buttons or tabs section
+function TabButton({
+  children,
+  isFocused,
+  ref: _tabRef,
+  ...props
+}: TabTriggerSlotProps) {
   const label = String(children);
   const symbol: CrossPlatformSymbol =
-    label === 'Home'
-      ? { ios: 'house', android: 'home', web: 'home' }
-      : label === 'Lists'
-        ? { ios: 'list.bullet', android: 'checklist', web: 'checklist' }
-        : { ios: 'person.crop.circle', android: 'person', web: 'person' };
+    label === "Home"
+      ? { ios: "house", android: "home", web: "home" }
+      : label === "Lists"
+        ? { ios: "list.bullet", android: "checklist", web: "checklist" }
+        : { ios: "person.crop.circle", android: "person", web: "person" };
 
   return (
     <Pressable {...props} style={({ pressed }) => pressed && styles.pressed}>
       <View style={[styles.tabButton, isFocused && styles.tabButtonSelected]}>
-        <SymbolView name={symbol} size={19} tintColor={isFocused ? '#2588D9' : '#626A73'} />
-        <Text style={[styles.tabLabel, isFocused && styles.tabLabelSelected]}>{children}</Text>
+        <SymbolView
+          name={symbol}
+          size={19}
+          tintColor={isFocused ? "#2588D9" : "#626A73"}
+        />
+        <Text style={[styles.tabLabel, isFocused && styles.tabLabelSelected]}>
+          {children}
+        </Text>
       </View>
     </Pressable>
   );
 }
 
+//Function for the tabs section.
 function CustomTabList(props: TabListProps) {
   return (
     <View {...props} style={styles.tabListContainer}>
@@ -61,24 +77,25 @@ function CustomTabList(props: TabListProps) {
   );
 }
 
+//Styling section for
 const styles = StyleSheet.create({
   tabListContainer: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 10,
-    width: '100%',
-    alignItems: 'center',
+    width: "100%",
+    alignItems: "center",
   },
   innerContainer: {
-    width: '90%',
+    width: "90%",
     maxWidth: 380,
     minHeight: 64,
     padding: 6,
     borderRadius: 24,
-    backgroundColor: '#FFFFFF',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    shadowColor: '#20242B',
+    backgroundColor: "#FFFFFF",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-around",
+    shadowColor: "#20242B",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.12,
     shadowRadius: 12,
@@ -90,20 +107,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: 2,
   },
   tabButtonSelected: {
-    backgroundColor: '#EAF4FC',
+    backgroundColor: "#EAF4FC",
   },
   tabLabel: {
-    color: '#626A73',
+    color: "#626A73",
     fontSize: 10,
   },
   tabLabelSelected: {
-    color: '#2588D9',
-    fontWeight: '600',
+    color: "#2588D9",
+    fontWeight: "600",
   },
   pressed: {
     opacity: 0.65,

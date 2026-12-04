@@ -1,9 +1,15 @@
-import { AppText as Text } from '@/components/AppText';
+import { AppText as Text } from "@/components/AppText";
 import * as Google from "expo-auth-session/providers/google";
-import * as WebBrowser from "expo-web-browser";
 import { router } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from "react-native";
+import {
+    ActivityIndicator,
+    Platform,
+    Pressable,
+    StyleSheet,
+    View,
+} from "react-native";
 
 import { useAppDispatch } from "@/hooks/reduxHooks";
 import { loadShoppingData, saveCurrentUser } from "@/services/storageService";
@@ -11,6 +17,7 @@ import { hydrateShoppingData } from "@/store/shoppingSlice";
 import { setCurrentUser } from "@/store/userSlice";
 import type { User } from "@/types/user";
 
+//Google configuration section
 WebBrowser.maybeCompleteAuthSession();
 
 const APP_SCHEME = "reactnativeshoppinglistapp";
@@ -24,6 +31,7 @@ function makeNativeRedirectUri(clientId: string) {
   return `${clientIdScheme(clientId)}:/oauthredirect`;
 }
 
+//Google profile section
 interface GoogleProfile {
   id: string;
   name?: string;
@@ -31,6 +39,7 @@ interface GoogleProfile {
   picture?: string;
 }
 
+//Initializing api section
 async function fetchGoogleProfile(accessToken: string): Promise<GoogleProfile> {
   const response = await fetch("https://www.googleapis.com/userinfo/v2/me", {
     headers: { Authorization: `Bearer ${accessToken}` },
@@ -60,6 +69,7 @@ function toUser(profile: GoogleProfile, accessToken: string): User {
   };
 }
 
+//Initializing both android and ios
 export function GoogleSignInButton() {
   const dispatch = useAppDispatch();
   const [isLoading, setIsLoading] = useState(false);
@@ -113,6 +123,7 @@ export function GoogleSignInButton() {
       setIsLoading(false);
       return;
     }
+    //If an error is experience display this section
     if (response.type === "error") {
       setErrorMessage(
         response.error?.message ||
@@ -127,9 +138,12 @@ export function GoogleSignInButton() {
     const accessToken =
       response.authentication?.accessToken ?? response.params.access_token;
     // Google exchanges the authorization code asynchronously on native.
+
     if (!accessToken && response.params.code) return;
     if (!accessToken) {
-      setErrorMessage("Google did not return an access token. Please try again.");
+      setErrorMessage(
+        "Google did not return an access token. Please try again.",
+      );
       setIsLoading(false);
       return;
     }
@@ -197,7 +211,8 @@ export function GoogleSignInButton() {
       </Pressable>
       {!configured ? (
         <Text accessibilityRole="alert" style={styles.message}>
-          Google sign-in needs a client ID for this platform. Check your .env file.
+          Google sign-in needs a client ID for this platform. Check your .env
+          file.
         </Text>
       ) : errorMessage ? (
         <Text accessibilityRole="alert" style={styles.message}>

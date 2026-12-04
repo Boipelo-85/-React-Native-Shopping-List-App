@@ -1,4 +1,4 @@
-import { AppText as Text } from '@/components/AppText';
+import { AppText as Text } from "@/components/AppText";
 import { SymbolView } from "expo-symbols";
 import { Pressable, StyleSheet, View } from "react-native";
 
@@ -23,6 +23,7 @@ export function EmptyState({ onAddItem }: { onAddItem: () => void }) {
     </View>
   );
 }
+
 //Styling section
 const styles = StyleSheet.create({
   container: {

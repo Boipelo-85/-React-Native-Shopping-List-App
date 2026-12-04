@@ -1,3 +1,4 @@
+//User variables interface
 export interface User {
   id: string;
   name: string;
@@ -5,4 +6,6 @@ export interface User {
   email: string;
   photo?: string;
   accessToken?: string;
+  passwordSalt?: string;
+  passwordHash?: string;
 }

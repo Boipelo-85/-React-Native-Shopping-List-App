@@ -9,8 +9,10 @@ import type { ShoppingItem } from "@/types/shoppingItem";
 import type { ShoppingList } from "@/types/shoppingList";
 import type { User } from "@/types/user";
 
+//Declarinf the write system section
 let pendingWrite: Promise<void> = Promise.resolve();
 
+//Initializing the record section variables
 function setRecordValue<T>(record: Record<string, T>, key: string, value: T) {
   Object.defineProperty(record, key, {
     value,
@@ -63,6 +65,7 @@ function migrateItem(
   };
 }
 
+//Storing the data services
 function toShoppingData(value: unknown): ShoppingState {
   const lists: Record<string, ShoppingList> = {};
   const items: Record<string, ShoppingItem> = {};
@@ -129,6 +132,7 @@ function toShoppingData(value: unknown): ShoppingState {
   return { lists, items };
 }
 
+//Storage section using async function
 export async function loadShoppingData(userId: string): Promise<ShoppingState> {
   const userDataKey = getShoppingItemsStorageKey(userId);
   const serializedData =
@@ -136,6 +140,7 @@ export async function loadShoppingData(userId: string): Promise<ShoppingState> {
     (await AsyncStorage.getItem(STORAGE_KEYS.legacyShoppingItems));
   if (!serializedData) return { lists: {}, items: {} };
 
+  //Initializing the data to the shopping data section
   const data = toShoppingData(JSON.parse(serializedData));
   if ((await AsyncStorage.getItem(userDataKey)) === null) {
     await saveShoppingData(userId, data);
@@ -144,6 +149,7 @@ export async function loadShoppingData(userId: string): Promise<ShoppingState> {
   return data;
 }
 
+//Declaring and save shopping data section
 export function saveShoppingData(
   userId: string,
   data: ShoppingState,
@@ -188,6 +194,8 @@ export async function loadCurrentUser(): Promise<User | null> {
     photo: typeof user.photo === "string" ? user.photo : undefined,
     accessToken:
       typeof user.accessToken === "string" ? user.accessToken : undefined,
+    passwordSalt: typeof user.passwordSalt === "string" ? user.passwordSalt : undefined,
+    passwordHash: typeof user.passwordHash === "string" ? user.passwordHash : undefined,
   };
 }
 

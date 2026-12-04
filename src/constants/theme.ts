@@ -52,6 +52,7 @@ export const Fonts = Platform.select({
   },
 });
 
+//Spacing content section
 export const Spacing = {
   half: 2,
   one: 4,

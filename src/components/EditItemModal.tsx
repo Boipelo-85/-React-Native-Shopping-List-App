@@ -1,5 +1,4 @@
-import { AppText as Text } from '@/components/AppText';
-import { AppTextInput as TextInput } from '@/components/AppText';
+import { AppText as Text, AppTextInput as TextInput } from "@/components/AppText";
 import { useEffect, useState } from "react";
 import { Modal, Pressable, StyleSheet, View } from "react-native";
 
@@ -11,7 +10,11 @@ import type { ShoppingItem } from "@/types/shoppingItem";
 interface EditItemModalProps {
   item: ShoppingItem | null;
   onCancel: () => void;
-  onSave: (changes: { name: string; description: string; quantity: number }) => void;
+  onSave: (changes: {
+    name: string;
+    description: string;
+    quantity: number;
+  }) => void;
 }
 //Initializing variables section
 export function EditItemModal({ item, onCancel, onSave }: EditItemModalProps) {

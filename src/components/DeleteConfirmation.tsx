@@ -1,4 +1,4 @@
-import { AppText as Text } from '@/components/AppText';
+import { AppText as Text } from "@/components/AppText";
 import { Modal, Pressable, StyleSheet, View } from "react-native";
 
 //Delete interface section

@@ -1,20 +1,41 @@
-import { AppText as Text } from '@/components/AppText';
-import { Platform, StyleSheet, type TextProps } from 'react-native';
+import { AppText as Text } from "@/components/AppText";
+import { Platform, StyleSheet, type TextProps } from "react-native";
 
-import { Fonts, ThemeColor } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { Fonts, ThemeColor } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
 
+//Theme variables props.
 export type ThemedTextProps = TextProps & {
-  type?: 'default' | 'title' | 'small' | 'smallBold' | 'subtitle' | 'link' | 'linkPrimary' | 'code';
+  type?:
+    | "default"
+    | "title"
+    | "small"
+    | "smallBold"
+    | "subtitle"
+    | "link"
+    | "linkPrimary"
+    | "code";
   themeColor?: ThemeColor;
 };
 
-export function ThemedText({ style, type = 'default', themeColor, ...rest }: ThemedTextProps) {
+//Theme section
+export function ThemedText({
+  style,
+  type = "default",
+  themeColor,
+  ...rest
+}: ThemedTextProps) {
   const theme = useTheme();
 
-  return <Text style={[{ color: theme[themeColor ?? 'text'] }, styles[type], style]} {...rest} />;
+  return (
+    <Text
+      style={[{ color: theme[themeColor ?? "text"] }, styles[type], style]}
+      {...rest}
+    />
+  );
 }
 
+//Stying the theme section
 const styles = StyleSheet.create({
   small: {
     fontSize: 14,
@@ -48,7 +69,7 @@ const styles = StyleSheet.create({
   linkPrimary: {
     lineHeight: 30,
     fontSize: 14,
-    color: '#3c87f7',
+    color: "#3c87f7",
   },
   code: {
     fontFamily: Fonts.mono,

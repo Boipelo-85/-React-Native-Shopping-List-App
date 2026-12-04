@@ -44,6 +44,7 @@ export default function HomeScreen({
   const dispatch = useAppDispatch();
   const listsById = useAppSelector((state) => state.shopping.lists);
   const itemsById = useAppSelector((state) => state.shopping.items);
+  const currentUser = useAppSelector((state) => state.user.currentUser);
   const lists = useMemo(() => Object.values(listsById), [listsById]);
   const allItems = useMemo(() => Object.values(itemsById), [itemsById]);
   const [query, setQuery] = useState("");
@@ -206,6 +207,9 @@ export default function HomeScreen({
       <View style={styles.container}>
         <View style={styles.topBar}>
           <Text style={styles.screenTitle}>{screenTitle}</Text>
+          {screenTitle === "Home" && currentUser ? (
+            <Text style={styles.greeting}>Hello, {currentUser.name} {currentUser.surname}</Text>
+          ) : null}
         </View>
         <View style={[styles.searchBar, searchFocused && styles.searchBarFocused]}>
           <SymbolView
@@ -357,6 +361,7 @@ const styles = StyleSheet.create({
     marginBottom: 9,
   },
   screenTitle: { color: "#292E33", fontSize: 20, fontWeight: "700" },
+  greeting: { color: "#707A87", fontSize: 13, marginTop: 1 },
   searchBar: {
     minHeight: 48,
     flexDirection: "row",

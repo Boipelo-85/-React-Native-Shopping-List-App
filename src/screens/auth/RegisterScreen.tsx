@@ -13,6 +13,7 @@ import {
 } from "@/services/storageService";
 import { clearShoppingData } from "@/store/shoppingSlice";
 import { setCurrentUser } from "@/store/userSlice";
+import { hashPassword } from "@/services/passwordService";
 
 //Initaliazing field of the user
 type FieldName = "name" | "surname" | "email" | "password" | "confirmPassword";
@@ -77,11 +78,13 @@ export default function RegisterScreen() {
       surname: trimmedSurname,
       email: normalizedEmail,
     };
-    void initializeShoppingDataForUser(user.id)
-      .then(() => saveCurrentUser(user))
-      .then(() => {
+    void hashPassword(password)
+      .then((credentials) => ({ ...user, ...credentials }))
+      .then(async (userWithCredentials) => {
+        await initializeShoppingDataForUser(user.id);
+        await saveCurrentUser(userWithCredentials);
         dispatch(clearShoppingData());
-        dispatch(setCurrentUser(user));
+        dispatch(setCurrentUser(userWithCredentials));
         router.replace("/(tabs)");
       })
       .catch(() => setStorageError("Could not save your profile. Please try again."));

@@ -1,69 +1,159 @@
-# Welcome to your Expo app 👋
+# React Native Shopping List App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A mobile-first shopping list app built with Expo, React Native, TypeScript, Expo Router, and Redux Toolkit. It supports Android, iOS, and web. User and shopping data are stored locally on the device with AsyncStorage.
+
+## Contents
+
+- [Features](#features)
+- [Requirements](#requirements)
+- [Get started](#get-started)
+- [Run the app](#run-the-app)
+- [Google sign-in setup](#google-sign-in-setup)
+- [Using the app](#using-the-app)
+- [Project structure](#project-structure)
+- [Data and authentication notes](#data-and-authentication-notes)
+- [Development commands](#development-commands)
+
+## Features
+
+- Create and manage multiple named shopping lists.
+- Add items with a name, description, and quantity; edit, remove, and mark items as purchased.
+- Search across list names, item names, and descriptions.
+- Save shopping lists and the current user locally, then restore them on the next launch.
+- Register a local profile with a name, surname, email, and password.
+- Sign in with Google when OAuth client IDs are configured.
+- Edit profile name and surname, view the read-only email, change an available password, and log out.
+- Show the user's name and surname in the Home greeting.
+
+## Requirements
+
+- Node.js compatible with the installed Expo SDK.
+- npm (the repository includes `package-lock.json`).
+- Android Studio/emulator, Xcode/iOS simulator on macOS, or a mobile device for native development. Web can run in a supported browser.
 
 ## Get started
 
-1. Install dependencies
+1. Clone the repository and enter the project directory.
 
    ```bash
-   npm install
+   git clone <repository-url>
+   cd <project-directory>
    ```
 
-2. Start the app
+2. Install the locked dependencies.
+
+   ```bash
+   npm ci
+   ```
+
+3. (Optional) Configure Google sign-in by following [Google sign-in setup](#google-sign-in-setup).
+
+4. Start the development server.
 
    ```bash
    npx expo start
    ```
 
-## Shopping list
+Use the Expo CLI prompts to open the app in a simulator, on a connected device, or in a browser. For platform-specific runs, use `npm run android`, `npm run ios` (macOS required), or `npm run web`.
 
-New users start at registration. A registered profile, named lists, and shopping items are saved locally and restored when the app opens. Redux keeps lists and items in records keyed by ID. Older saved items are migrated into a Groceries list or grouped by their former category.
+## Run the app
 
-- Create named lists from the Lists tab. Lists such as Groceries act as the item groups.
-- Add items to a selected list, or create a new list while adding an item. Each item has a name, description, and quantity.
-- Search matches list names, item names, and descriptions.
-- Check an item to mark it purchased. Purchased items are dimmed and struck through, and their three-dot menu offers Edit and Remove.
-- Edit opens a prefilled form. Remove asks for confirmation. Successful changes show a toast.
-- A new account sees an empty state until the first list is added.
+| Command            | Purpose                                     |
+| ------------------ | ------------------------------------------- |
+| `npm start`        | Start the Expo development server.          |
+| `npm run android`  | Start Expo and open the Android target.     |
+| `npm run ios`      | Start Expo and open the iOS target (macOS). |
+| `npm run web`      | Start the web target.                       |
+| `npx tsc --noEmit` | Check TypeScript types.                     |
+| `npm run lint`     | Run Expo linting.                           |
 
-Manual check: add a named item and confirm the form clears; try adding an empty name; check an item and confirm the ellipsis appears; uncheck it and confirm the ellipsis disappears; edit its name/quantity; remove it and cancel once, then confirm removal; restart the app and confirm remaining items are restored.
+## Google sign-in setup
 
-In the output, you'll find options to open the app in a
+Google sign-in is optional. Without OAuth client IDs, local profile registration is still available.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+1. Create OAuth client IDs in Google Cloud for the platforms you intend to use.
+2. Copy `.env.example` to `.env`.
+3. Set the matching values in `.env`:
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+   ```dotenv
+   EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=your-web-client-id.apps.googleusercontent.com
+   EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID=your-ios-client-id.apps.googleusercontent.com
+   EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID=your-android-client-id.apps.googleusercontent.com
+   ```
 
-## Get a fresh project
+4. Restart the Expo development server after changing environment variables.
 
-When you're ready, run:
+These client IDs are public identifiers used by the app. Never put a Google client secret in an `EXPO_PUBLIC_` variable. `.env` is excluded from Git; share `.env.example` with the required variable names instead of committing local credentials.
 
-```bash
-npm run reset-project
+## Using the app
+
+### Create an account
+
+On first launch, the app directs you to Log in. Choose the registration link to create a local account with your name, surname, email, and password. Google sign-in is also available when configured. The app then opens the Home screen.
+
+### Manage lists and items
+
+- Use the **Lists** tab to create, open, and manage named shopping lists.
+- Add items to a list with a name, optional description, and quantity. You can also create a list while adding an item.
+- Use search to find lists or items by name or description.
+- Mark an item as purchased by checking it. Purchased items are visually dimmed and struck through.
+- Open an item's menu to edit or remove it. Removal asks for confirmation.
+- Removing a list asks for confirmation and removes the list together with all of its items.
+
+### Manage your profile
+
+Open the **Profile** tab to view your name, surname, and email. Expand **Personal details** to edit your name or surname; email is read-only. Expand **Change Password** to update the password for an account that has a locally saved password credential. Use **Log out** to clear the current local session.
+
+## Project structure
+
+```text
+.
+├── assets/                     # App icons, splash screen, and other image assets
+├── scripts/                    # Project maintenance scripts
+├── src/
+│   ├── app/                    # Expo Router routes and layouts
+│   │   ├── (tabs)/             # Home, Lists, and Profile tab routes
+│   │   ├── _layout.tsx         # App providers, loading, and route gates
+│   │   ├── login.tsx           # Login route
+│   │   └── register.tsx        # Registration route
+│   ├── components/             # Reusable UI and form components
+│   ├── constants/              # Theme and AsyncStorage keys
+│   ├── hooks/                  # Typed Redux and theme hooks
+│   ├── screens/                # Screen implementations used by routes
+│   │   └── auth/               # Login and registration screens
+│   ├── services/               # AsyncStorage, authentication, and password helpers
+│   ├── store/                  # Redux store, slices, and persistence middleware
+│   ├── types/                  # User, list, and item TypeScript types
+│   ├── utils/                  # Shared validation helpers
+│   └── global.css               # Global web styles
+├── tests/                      # Redux slice tests
+├── .env.example                # Google OAuth environment variable template
+├── app.json                    # Expo app configuration
+├── package.json                # Dependencies and npm scripts
+└── tsconfig.json               # TypeScript configuration
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Routes live in `src/app/`; reusable UI and screen implementations live outside the route directory. The main shopping interface is implemented in `src/screens/HomeScreen.tsx` and is reused for the Home and Lists tabs.
 
-### Other setup steps
+## Data and authentication notes
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+- AsyncStorage is local to the app installation. This project does not currently sync profiles or shopping lists to a server or across devices.
+- Local email/password registration stores a random salt and a SHA-256 password hash using Expo Crypto. This is a client-side demo credential store, not production-grade authentication; a production service should verify credentials server-side using a password-specific key derivation function.
+- Email/password login currently displays that sign-in is not connected. Google sign-in is the available sign-in flow when configured. Password changes require a saved local password credential, so they are unavailable for Google-only profiles and older profiles created before password hashes were stored.
+- Existing shopping items saved under the legacy storage key are migrated to the current user's data on load. Items without a list are grouped by their previous category or placed in a **Groceries** list.
+- Logging out removes the saved current-user session. Shopping data is retained locally under that user's ID and can be restored if that same user signs in again through a supported flow.
 
-## Learn more
+## Development commands
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+npm ci
+npx expo start
+npx tsc --noEmit
+npm run lint
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Author
 
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- **Name:** Boipelo Harry Motileng
+- **GitHub:** [github.com/boipelo](https://github.com/Boipelo-85)
+- **LinkedIn:** [linkedin.com/in/boipelo](https://www.linkedin.com/in/boipelo-motileng)
